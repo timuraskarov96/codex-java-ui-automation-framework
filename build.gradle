@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.example.automation'
+version = '1.0.0-SNAPSHOT'
+
+def aspectjVersion = '1.9.27'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
+}
+
+configurations {
+    aspectjAgent {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    // Selenide brings the matching selenium-java version transitively.
+    implementation 'com.codeborne:selenide:7.19.3'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testImplementation 'io.qameta.allure:allure-jupiter:2.35.6'
+
+    // Аннотация @Step нужна Page Object-классам из production source set.
+    implementation 'io.qameta.allure:allure-java-commons:2.35.6'
+    aspectjAgent "org.aspectj:aspectjweaver:$aspectjVersion"
+
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.6.8'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Allure использует имена параметров методов в шаблонах @Step.
+    options.compilerArgs.add('-parameters')
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    systemProperty 'file.encoding', 'UTF-8'
+    doFirst {
+        jvmArgs "-javaagent:" + configurations.aspectjAgent.singleFile
+    }
+}

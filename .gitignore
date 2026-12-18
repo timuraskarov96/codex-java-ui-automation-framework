@@ -1,0 +1,31 @@
+.gradle/
+.gradle-user-home/
+.gradle-bootstrap/
+build/
+out/
+*.iml
+.idea/
+.vscode/
+allure-results/
+allure-report/
+*.log
+
+# Локальные отчёты и диагностические снимки этапов разработки.
+stage-*-report.txt
+stage-*-report(*).txt
+stage-*.jpg
+stage-*.png
+*-diagnostic.*
+diagnostic-*
+
+# Локальные настройки окружения и временные файлы.
+.env
+.env.*
+!.env.example
+*.tmp
+*.temp
+
+# Системные файлы Windows и macOS.
+Thumbs.db
+Desktop.ini
+.DS_Store

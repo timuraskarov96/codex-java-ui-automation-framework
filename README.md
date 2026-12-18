@@ -1,0 +1,177 @@
+# Codex Java UI Automation Framework
+
+Фреймворк для автоматизации тестирования веб-интерфейса, разработанный с помощью OpenAI Codex в роли AI-агента.
+
+---
+
+## О проекте
+
+Учебный проект для портфолио Java AQA специалиста. Содержит сквозной сценарий поиска авиабилетов на [Aviakassa](https://www.aviakassa.com/).
+
+## Технологический стек
+
+| Технология | Версия |
+| --- | --- |
+| Java | 24 |
+| Gradle Wrapper | 9.9.4 |
+| Selenide | 7.19.3 |
+| Selenium | 4.54.0 (транзитивная зависимость) |
+| JUnit Jupiter | 5.14.5 |
+| Allure JUnit Adapter | 2.35.6 |
+| AspectJ Weaver | 1.9.27 |
+| Allure Report CLI | 2.46.2 |
+| SLF4J | 2.0.20 |
+| Logback | 1.6.8 |
+| AI-агент | OpenAI Codex |
+
+---
+
+## Основные возможности
+
+- Паттерны Page Object и Page Component.
+- Цепочки вызовов методов страниц и компонентов.
+- Централизованная настройка браузера и управление его жизненным циклом.
+- Динамический расчёт дат вылета и возвращения.
+- Шаги Allure с аннотацией `@Step` и AspectJ.
+- Ручное прикрепление скриншотов к отчёту.
+- Логирование через SLF4J и Logback.
+- Gradle Wrapper и сквозной UI-тест.
+
+---
+
+## Структура проекта
+
+```text
+codex-java-ui-automation-framework/
+├── gradle/wrapper/                 # Файлы Gradle Wrapper
+├── src/
+│   ├── main/
+│   │   ├── java/com/example/automation/
+│   │   │   ├── components/
+│   │   │   │   ├── FlightCardComponent.java
+│   │   │   │   └── FlightSearchComponent.java
+│   │   │   ├── config/ConfigReader.java
+│   │   │   ├── core/base/BasePage.java
+│   │   │   ├── driver/DriverManager.java
+│   │   │   ├── pages/
+│   │   │   │   ├── BookingPage.java
+│   │   │   │   ├── HomePage.java
+│   │   │   │   └── SearchResultsPage.java
+│   │   │   └── utils/ScreenshotUtils.java
+│   │   └── resources/
+│   │       ├── config.properties
+│   │       └── logback.xml
+│   └── test/
+│       ├── java/com/example/automation/
+│       │   ├── core/base/BaseTest.java
+│       │   └── tests/FlightSearchTest.java
+│       └── resources/allure.properties
+├── .gitignore
+├── build.gradle
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── README.md
+└── settings.gradle
+```
+
+---
+
+## Сценарий тестирования
+
+`FlightSearchTest` ищет билет туда и обратно по маршруту Москва — Казань. Даты рассчитываются динамически. В поиске заданы 2 взрослых, 1 ребёнок, 1 младенец и бизнес-класс. Тест проверяет форму и результаты поиска, выбирает рекомендацию с отметкой «Самый дешёвый», затем сверяет маршрут, даты, стоимость, валюту и категории пассажиров на странице бронирования.
+
+Тест завершается на странице бронирования: персональные данные не вводятся, бронирование не подтверждается, оплата не выполняется. Тест выбирает предложение с отметкой «Самый дешёвый», но не вычисляет минимальную стоимость среди всех предложений. Класс обслуживания отдельно на странице бронирования не проверяется.
+
+---
+
+## Предварительные требования
+
+- JDK 24.
+- Google Chrome.
+- Доступ к интернету.
+- Allure Report CLI 2.46.2 — необязательно, нужен для создания и открытия HTML-отчёта.
+
+Отдельно устанавливать Gradle не требуется: в проект включён Gradle Wrapper.
+
+---
+
+## Запуск тестов
+
+### Windows PowerShell
+
+```powershell
+.\gradlew.bat clean test
+.\gradlew.bat test --tests "*FlightSearchTest"
+.\gradlew.bat clean build
+```
+
+### macOS / Linux
+
+```bash
+./gradlew clean test
+./gradlew test --tests "*FlightSearchTest"
+./gradlew clean build
+```
+
+При необходимости разрешите запуск Wrapper в macOS или Linux:
+
+```bash
+chmod +x gradlew
+```
+
+---
+
+## Конфигурация
+
+Настройки по умолчанию находятся в `src/main/resources/config.properties`.
+
+| Параметр | Значение по умолчанию | Описание |
+| --- | --- | --- |
+| `base.url` | `https://www.aviakassa.com/` | URL приложения |
+| `browser` | `chrome` | Браузер |
+| `headless` | `false` | Запуск без графического интерфейса |
+| `timeout` | `10000` | Таймаут ожидания элементов, миллисекунды |
+| `page.load.timeout` | `60000` | Таймаут загрузки страницы, миллисекунды |
+| `browser.size` | `1554x882` | Размер окна браузера |
+
+---
+
+## Отчёты Allure
+
+Allure JUnit Adapter сохраняет результаты тестов. Шаги размечены аннотацией `@Step` и обрабатываются AspectJ; скриншоты прикрепляются вручную.
+
+Результаты сохраняются в `build/allure-results`. Для создания и открытия HTML-отчёта используйте Allure Report CLI:
+
+```bash
+allure generate build/allure-results -o build/allure-report --clean
+allure open build/allure-report
+```
+
+Также можно запустить:
+
+```bash
+allure serve build/allure-results
+```
+
+Последний проверенный успешный запуск содержал 19 шагов и 6 PNG-вложений. Задача Gradle `clean` удаляет предыдущие результаты сборки, включая результаты тестов и отчёты Allure.
+
+---
+
+## Логирование
+
+SLF4J и Logback записывают сообщения уровня INFO в консоль и файл `build/logs/framework.log`. Используется кодировка UTF-8.
+
+---
+
+## Разработка с OpenAI Codex
+
+Фреймворк разработан с помощью OpenAI Codex под руководством пользователя и при поддержке ChatGPT. Пользователь определял архитектуру, требования и ограничения реализации, а также принимал результаты каждого этапа.
+
+Процесс включал:
+
+- Проектирование архитектуры и декомпозицию задач.
+- Подготовку промптов и реализацию с помощью AI-агента.
+- Code review и проверку сборки и тестов.
+- Поэтапное согласование результатов.
+
