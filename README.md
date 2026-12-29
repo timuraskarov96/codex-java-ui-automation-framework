@@ -43,6 +43,8 @@
 
 ```text
 codex-java-ui-automation-framework/
+├── .agents/skills/                 # Семь проектных скиллов Codex
+├── docs/development-guidelines.md  # Технические правила проекта
 ├── gradle/wrapper/                 # Файлы Gradle Wrapper
 ├── src/
 │   ├── main/
@@ -174,4 +176,24 @@ SLF4J и Logback записывают сообщения уровня INFO в к
 - Подготовку промптов и реализацию с помощью AI-агента.
 - Code review и проверку сборки и тестов.
 - Поэтапное согласование результатов.
+
+### Как использовать проектные скиллы
+
+Откройте корень клонированного репозитория в Codex. Каждый скилл содержит инструкцию в `.agents/skills/<имя>/SKILL.md` и ссылается на [технические правила проекта](docs/development-guidelines.md). Все инструкции доступны в репозитории. Для запуска тестов через Gradle установка Codex не требуется.
+
+Введите в чате Codex имя скилла с префиксом `$` и опишите задачу. Например, `$code-review Проверь, что цена и маршрут считываются из одной карточки рейса`.
+
+| Скилл | Пример задачи |
+| --- | --- |
+| [`$create-page-object`](.agents/skills/create-page-object/SKILL.md) | Добавить в BookingPage проверку готовности блока пассажиров |
+| [`$create-ui-test`](.agents/skills/create-ui-test/SKILL.md) | Проверить сохранение параметров поиска для одного взрослого |
+| [`$code-review`](.agents/skills/code-review/SKILL.md) | Найти проверки, которые могут пройти при неверном результате |
+| [`$analyze-test-failure`](.agents/skills/analyze-test-failure/SKILL.md) | Сопоставить ошибку FlightSearchTest с логом и снимком Allure |
+| [`$generate-allure-report`](.agents/skills/generate-allure-report/SKILL.md) | Собрать отчёт по результатам последнего запуска |
+| [`$refactor-java`](.agents/skills/refactor-java/SKILL.md) | Вынести повторяющиеся действия с формой в FlightSearchComponent |
+| [`$pre-commit-check`](.agents/skills/pre-commit-check/SKILL.md) | Проверить состав коммита и результаты тестов |
+
+После правок Java проверьте разницу в коде, скомпилируйте проект и запустите затронутые тесты. Для изменений драйвера или базовых классов запустите весь набор. Сверьте выполненные проверки и вложения с ожидаемым сценарием.
+
+Сценарии останавливаются до ввода личных данных, подтверждения бронирования и оплаты. Скилл `$pre-commit-check` запускается в Codex, не устанавливает Git-хуки и не публикует изменения.
 
