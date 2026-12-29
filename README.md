@@ -44,6 +44,8 @@
 ```text
 codex-java-ui-automation-framework/
 ├── .agents/skills/                 # Проектные скиллы Codex
+├── .gitlab-ci.yml                  # Запуск FlightSearchTest и публикация Allure
+├── ci/                             # Установка Chrome и сборка сайта отчёта
 ├── docs/development-guidelines.md  # Технические правила проекта
 ├── gradle/wrapper/                 # Файлы Gradle Wrapper
 ├── src/
@@ -121,6 +123,18 @@ codex-java-ui-automation-framework/
 ```bash
 chmod +x gradlew
 ```
+
+---
+
+## GitLab CI/CD
+
+GitHub остаётся основным репозиторием. Конфигурация [GitLab CI](.gitlab-ci.yml) рассчитана на Linux Runner с архитектурой amd64. Для ручного запуска выберите **Build → Pipelines → New pipeline** и ветку `main` в GitLab. Push в `main` на GitLab также запускает тест. Расписания, теги и другие ветки исключены.
+
+1. Задание `flight-search` устанавливает [Chrome for Testing и ChromeDriver](ci/install-chrome.sh) одной версии и запускает `FlightSearchTest` на JDK 24 в режиме Headless. Локальные настройки браузера сохраняются.
+2. Задание `publish-allure` [собирает отчёт](ci/publish-allure.sh) из результатов текущего запуска, включая упавший тест. Ошибка теста сохраняет красный статус пайплайна. Если результатов нет, предыдущая публикация остаётся на Pages.
+3. Адрес отчёта доступен в **Deploy → Pages** после первой публикации. Сверьте номер пайплайна и коммит в Allure. Логи и исходные данные Allure сохраняются как артефакты на 7 дней с учётом политики хранения GitLab.
+
+Для публичного проекта проверьте анонимный доступ к Pages и видимость пайплайнов. Не используйте реальные персональные данные в сценариях. Для защиты от публикации устаревшего отчёта включите в настройках CI/CD предотвращение устаревших развёртываний для окружения `allure-pages`.
 
 ---
 

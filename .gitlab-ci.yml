@@ -1,0 +1,47 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+
+stages: [test, deploy]
+
+default:
+  image: eclipse-temurin:24-jdk-noble@sha256:dacac8e9a0df0d2bd24e702b4431132875c249930b70555ebd7ca285b5bee684
+
+flight-search:
+  stage: test
+  timeout: 15m
+  variables:
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle-user-home"
+    TZ: Europe/Moscow
+  cache:
+    key:
+      files:
+        - gradle/wrapper/gradle-wrapper.properties
+        - build.gradle
+    paths:
+      - .gradle-user-home/wrapper/dists/
+      - .gradle-user-home/caches/modules-2/
+  script:
+    - bash ci/install-chrome.sh
+    - export JAVA_TOOL_OPTIONS="-Dheadless=true -Dwebdriver.chrome.driver=/usr/local/bin/chromedriver -Dselenide.chromeoptions.args=--no-sandbox,--disable-dev-shm-usage"
+    - ./gradlew --no-daemon test --tests "*FlightSearchTest" --rerun-tasks
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - build/allure-results/
+      - build/logs/framework.log
+
+publish-allure:
+  stage: deploy
+  when: always
+  dependencies: [flight-search]
+  resource_group: allure-pages
+  environment:
+    name: allure-pages
+    url: $CI_PAGES_URL
+  script:
+    - bash ci/publish-allure.sh
+  pages:
+    publish: public

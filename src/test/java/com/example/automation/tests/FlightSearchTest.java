@@ -178,7 +178,7 @@ class FlightSearchTest extends BaseTest {
     }
 
     private static String formatFormDate(LocalDate date) {
-        return date.format(DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru")));
+        return date.format(DateTimeFormatter.ofPattern("dd MMMM", Locale.forLanguageTag("ru")));
     }
 
     private static String formatCardDate(LocalDate date) {

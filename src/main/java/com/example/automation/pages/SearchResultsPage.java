@@ -27,8 +27,7 @@ public class SearchResultsPage extends BasePage {
     private static final Logger log = LoggerFactory.getLogger(SearchResultsPage.class);
 
     private static final Duration RESULTS_TIMEOUT = Duration.ofSeconds(90);
-    private static final String PRICE = "[data-id='avia_tariff_card.price']";
-    private static final String SELECT = "[data-id='avia_tariff_card.select-tariff-button']";
+    private static final String RECOMMENDATION = "[data-id='avia.results.recommendation']";
     private static final Pattern NUMBER = Pattern.compile("\\d+");
     private final FlightSearchComponent flightSearch = new FlightSearchComponent();
 
@@ -36,8 +35,7 @@ public class SearchResultsPage extends BasePage {
     public SearchResultsPage shouldBeLoaded() {
         // Поиск на сайте может занимать существенно больше обычного ожидания элемента.
         webdriver().shouldHave(urlContaining("/avia/search"));
-        $$(PRICE).findBy(visible).shouldBe(visible, RESULTS_TIMEOUT);
-        $$(SELECT).findBy(visible).shouldBe(visible, RESULTS_TIMEOUT);
+        $$(RECOMMENDATION).findBy(visible).shouldBe(visible, RESULTS_TIMEOUT);
         ScreenshotUtils.attachScreenshot("Результаты поиска");
         log.info("Результаты поиска успешно загружены");
         return this;
@@ -60,12 +58,10 @@ public class SearchResultsPage extends BasePage {
 
     @Step("Найти рекомендацию «Самый дешёвый»")
     public FlightCardComponent findCheapestCard() {
-        SelenideElement recommendation = $$("[data-id='avia.results.recommendation']")
+        SelenideElement recommendation = $$(RECOMMENDATION)
                 .findBy(match("рекомендация «Самый дешёвый»", element -> element.getText()
                         .toLowerCase(Locale.ROOT).replace('ё', 'е').contains("самый дешевый")));
         recommendation.shouldBe(visible, RESULTS_TIMEOUT);
-        recommendation.$(PRICE).shouldBe(visible);
-        recommendation.$(SELECT).shouldBe(visible);
         log.info("Найдена рекомендация «Самый дешёвый»");
         return new FlightCardComponent(recommendation);
     }

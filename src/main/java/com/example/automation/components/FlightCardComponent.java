@@ -9,8 +9,10 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Objects;
 
+import static com.codeborne.selenide.Condition.attribute;
 import static com.codeborne.selenide.Condition.enabled;
 import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$;
 
 /** Основной тариф конкретной карточки перелёта. */
 public class FlightCardComponent {
@@ -18,7 +20,7 @@ public class FlightCardComponent {
     private static final Logger log = LoggerFactory.getLogger(FlightCardComponent.class);
 
     private static final String ROUTE = "[data-id='top-header.flight_info.segment_route']";
-    private static final String PRICE = "[data-id='avia_tariff_card.price']";
+    private static final String PRICE = "[data-id='avia.results.recommendation.price'], [data-id='avia_tariff_card.price']";
     private final SelenideElement root;
 
     public FlightCardComponent(SelenideElement root) {
@@ -91,7 +93,13 @@ public class FlightCardComponent {
 
     @Step("Выбрать авиабилет")
     public void select() {
-        root.$("[data-id='avia_tariff_card.select-tariff-button']").shouldBe(visible, enabled).click();
+        SelenideElement button = root.$("[data-id='avia_tariff_card.select-tariff-button']");
+        if (button.exists()) {
+            button.shouldBe(visible, enabled).click();
+        } else {
+            root.shouldHave(attribute("role", "button")).shouldBe(visible, enabled).click();
+            $("[data-id='flight-info-modal.footer-ok-button']").shouldBe(visible, enabled).click();
+        }
         log.info("Выбран авиабилет; выполняется переход к странице бронирования");
     }
 
